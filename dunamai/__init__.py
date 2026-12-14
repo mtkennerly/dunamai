@@ -856,12 +856,13 @@ class Version:
             stage = self.stage
             post = None
             dev = None
-            if stage == "post":
+            # PEP 440 normalizes an omitted post/dev number to 0.
+            if stage is not None and stage.lower() == "post":
                 stage = None
-                post = revision
-            elif stage == "dev":
+                post = _blank(revision, 0)
+            elif stage is not None and stage.lower() == "dev":
                 stage = None
-                dev = revision
+                dev = _blank(revision, 0)
             if self.distance > 0:
                 if bump or self._smart_bumped:
                     if dev is None:

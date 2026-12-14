@@ -183,6 +183,22 @@ def test__version__serialize__pep440() -> None:
     assert Version("0.1.0", stage=("dev", 1), distance=3).serialize(bump=True) == "0.1.0.dev5"
 
 
+def test__version__serialize__pep440_post_dev_without_revision() -> None:
+    # PEP 440 normalizes an omitted post/dev number to 0, as with "rc" -> "rc0".
+    assert Version("0.1.0", stage=("post", None)).serialize() == "0.1.0.post0"
+    assert Version("0.1.0", stage=("post", None), distance=3).serialize() == "0.1.0.post0.dev3"
+    assert Version("0.1.0", stage=("post", None), distance=3).serialize(bump=True) == "0.1.0.post2.dev3"
+    assert Version("0.1.0", stage=("dev", None)).serialize() == "0.1.0.dev0"
+    assert Version("0.1.0", stage=("dev", None), distance=3).serialize() == "0.1.0.dev3"
+
+
+def test__version__serialize__pep440_post_dev_case_insensitive() -> None:
+    assert Version("0.1.0", stage=("POST", 1)).serialize() == "0.1.0.post1"
+    assert Version("0.1.0", stage=("Post", 1), distance=3).serialize() == "0.1.0.post1.dev3"
+    assert Version("0.1.0", stage=("DEV", 1)).serialize() == "0.1.0.dev1"
+    assert Version("0.1.0", stage=("Dev", 1), distance=3).serialize() == "0.1.0.dev4"
+
+
 def test__version__serialize__semver() -> None:
     style = Style.SemVer
     assert Version("0.1.0").serialize(style=style) == "0.1.0"
